@@ -74,7 +74,9 @@
   "FP_IO_HLENGTH": 2,
   "FP_IO_VLENGTH": 2,
 
-  "FP_PDN_VPITCH": 38.87,
+  "//": "Keep the two TopMetal1 power-rail pairs outside the 140 um artwork macro.",
+  "FP_PDN_VPITCH": 160,
+  "FP_MACRO_HORIZONTAL_HALO": 30,
 
   "//": "Clock",
   "RUN_CTS": 1,
