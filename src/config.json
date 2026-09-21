@@ -15,6 +15,22 @@
   "//": "Users have reported that values up to 80 worked well for them.",
   "PL_TARGET_DENSITY_PCT": 60,
 
+  "//": "Center the passive IHP TopMetal1 artwork macro.",
+  "MACROS": {
+    "topmetal_art": {
+      "instances": {
+        "art_overlay": {
+          "location": [31.04, 37.49],
+          "orientation": "N"
+        }
+      },
+      "gds": ["dir::../macros/topmetal_art.gds"],
+      "lef": ["dir::../macros/topmetal_art.lef"]
+    }
+  },
+  "IGNORE_DISCONNECTED_MODULES": ["topmetal_art", "art_overlay"],
+  "ERROR_ON_DISCONNECTED_PINS": false,
+
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
   "CLOCK_PERIOD": 20,

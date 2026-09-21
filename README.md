@@ -1,42 +1,35 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# Fixed-ROM XOR Stream Engine
 
-- [Read the documentation for project](docs/info.md)
+This Tiny Tapeout project implements a ready/valid byte-stream XOR engine backed
+by a fixed 160-byte ROM. A host supplies one external byte per ROM address; the
+ASIC XORs the two values and returns the result one byte at a time.
 
-## What is Tiny Tapeout?
+The design targets one TTIHP26b tile. Its physical layout also includes a
+passive TopMetal1 artwork macro that is electrically disconnected from the
+functional design.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+The key and plaintext are not part of this public repository. The ciphertext
+is intentionally public; one-time-pad confidentiality depends on keeping the
+uniformly random key secret, making it exactly as long as the ciphertext, and
+never reusing it. This construction provides confidentiality, not
+authentication.
 
-To learn more and get started, visit https://tinytapeout.com.
+## Verify
 
-## Set up your Verilog project
+```sh
+cd test
+make
+```
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+The RTL regression contains directed protocol tests plus a randomized
+cycle-accurate reference model. Test ciphertext is read directly from the RTL,
+so the repository does not contain a duplicate ciphertext data file or any key
+file. The repository's GitHub Actions run the IHP hardening, precheck, and
+gate-level regression.
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
-
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
+## Tiny Tapeout resources
 
 - [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+- [Local hardening](https://www.tinytapeout.com/guides/local-hardening/)

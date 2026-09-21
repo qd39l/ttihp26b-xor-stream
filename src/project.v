@@ -1,27 +1,53 @@
 /*
- * Copyright (c) 2024 Your Name
+ * Copyright (c) 2026 Owen Deng
  * SPDX-License-Identifier: Apache-2.0
  */
 
 `default_nettype none
 
-module tt_um_example (
-    input  wire [7:0] ui_in,    // Dedicated inputs
-    output wire [7:0] uo_out,   // Dedicated outputs
-    input  wire [7:0] uio_in,   // IOs: Input path
-    output wire [7:0] uio_out,  // IOs: Output path
-    output wire [7:0] uio_oe,   // IOs: Enable path (active high: 0=input, 1=output)
-    input  wire       ena,      // always 1 when the design is powered, so you can ignore it
-    input  wire       clk,      // clock
-    input  wire       rst_n     // reset_n - low to reset
+`ifndef OTP_PAYLOAD_BYTES
+`define OTP_PAYLOAD_BYTES 160
+`endif
+
+module tt_um_qd39l_xor_stream (
+    input  wire [7:0] ui_in,
+    output wire [7:0] uo_out,
+    input  wire [7:0] uio_in,
+    output wire [7:0] uio_out,
+    output wire [7:0] uio_oe,
+    input  wire       ena,
+    input  wire       clk,
+    input  wire       rst_n
 );
 
-  // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
-  assign uio_out = 0;
-  assign uio_oe  = 0;
+  wire key_ready;
+  wire busy;
+  wire out_valid;
+  wire done;
 
-  // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
+  otp_decrypt #(.PAYLOAD_BYTES(`OTP_PAYLOAD_BYTES)) u_decrypt (
+      .clk       (clk),
+      .rst_n     (rst_n),
+      .start     (uio_in[1]),
+      .abort     (uio_in[3]),
+      .key_data  (ui_in),
+      .key_valid (uio_in[0]),
+      .out_ready (uio_in[2]),
+      .out_data  (uo_out),
+      .key_ready (key_ready),
+      .busy      (busy),
+      .out_valid (out_valid),
+      .done      (done)
+  );
+
+  // Passive TopMetal1 artwork. The matching GDS/LEF macro is centered in the
+  // tile and creates an empty center for functional placement.
+  (* keep *)
+  topmetal_art art_overlay ();
+
+  assign uio_out = {done, out_valid, busy, key_ready, 4'b0000};
+  assign uio_oe  = 8'b1111_0000;
+
+  wire _unused = &{ena, uio_in[7:4], 1'b0};
 
 endmodule
